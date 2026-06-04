@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GIS System Demo</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    async function apiFetch(path) {
+    const r = await fetch(API + path, {
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` }
+    })
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.json()
+}
+
+async function apiPost(path, body) {
+    const r = await fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` },
+        body: JSON.stringify(body)
+    })
+    return r.json()
+}
+</script>
+<script>
+    const map = L.map('map').setView([42.595880,59.537927], 15  );
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    var API = "http://127.0.0.1:8000"
+    var access = localStorage.getItem("access") || null
+    var plots = {type: "FeatureCollection", features: []}
+    var currentMap = "rayon"
+    var rayon_id = 0
+
+    function onHover(feature, layer) {
+        layer.on({ click: function () {
+                if (currentMap === "rayon") {
+                    currentMap = "mahalla";
+                    rayon_id = feature.properties.id
+                    plots.features = []
+                    apiFetch(`/api/${currentMap}?rayon=${rayon_id}`).then(data => {
+                        plots.features = data.results.map(i => i.plot)
+                        data.results.map(i => {console.log(i.rayon)})
+                        geojson.clearLayers()
+                        geojson.addData(plots)
+                    })
+                }
+
+            }
+        })
+    }
+
+    const geojson = L.geoJSON(plots, {
+        style: function (feature) {
+            switch (feature.properties.status) {
+                case "empty": return { color: "grey" };
+                case "project": return { color: "blue" };
+                case "business": return { color: "orange" };
+                case "republic": return { color: "red" };
+            }
+        },
+        onEachFeature: onHover
+    }).addTo(map);
+
+    function loadFeatures(type) {
+        apiFetch(`/api/${type}/`).then(data => {
+            plots.features = data.results.map(i => i.plot)
+            geojson.clearLayers()
+            geojson.addData(plots)
+        })
+    }
+
+    loadFeatures(currentMap)
+
+</script>
+
+</body>
+</html>

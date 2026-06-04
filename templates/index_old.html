@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMahalla — Qoraqalpog'iston Respublikasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --navy:      #0d1b35;
+            --navy-mid:  #152540;
+            --navy-light:#1e3560;
+            --gold:      #c9a84c;
+            --gold-light:#e2c36e;
+            --gold-dim:  #8a6f2e;
+            --sky:       #2d7dd2;
+            --sky-light: #4fa0f0;
+            --white:     #f5f7fa;
+            --off-white: #e8ecf2;
+            --muted:     #8b9ab5;
+            --danger:    #e05252;
+            --success:   #2eb87e;
+            --warn:      #e0993a;
+            --card-bg:   #1a2d50;
+            --border:    rgba(201,168,76,0.2);
+            --sidebar-w: 240px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOP BAR ── */
+        .topbar {
+            background: var(--navy-mid);
+            border-bottom: 2px solid var(--gold);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .coat-of-arms {
+            width: 40px;
+            height: 40px;
+            background: var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: var(--navy);
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(201,168,76,0.4);
+        }
+        .topbar-title {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+        .topbar-title .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+        }
+        .topbar-title .sub-title {
+            font-size: 0.68rem;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .topbar-clock {
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-align: right;
+            line-height: 1.4;
+        }
+        .topbar-clock #clock-time {
+            color: var(--gold-light);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--navy-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+        .user-badge .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .user-badge span {
+            font-size: 0.82rem;
+            color: var(--off-white);
+        }
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* ── MAIN LAYOUT ── */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--navy-mid);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+        .nav-section-label {
+            font-size: 0.62rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold-dim);
+            padding: 12px 20px 6px;
+            font-weight: 600;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.18s;
+            border-left: 3px solid transparent;
+            font-size: 0.88rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+        .nav-item i { width: 18px; text-align: center; font-size: 0.85rem; }
+        .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+        .nav-item.active {
+            color: var(--gold-light);
+            border-left-color: var(--gold);
+            background: rgba(201,168,76,0.07);
+            font-weight: 600;
+        }
+        .nav-item.active i { color: var(--gold); }
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 20px;
+        }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+        .version-badge {
+            font-size: 0.65rem;
+            color: var(--gold-dim);
+            letter-spacing: 1px;
+        }
+
+        /* ── CONTENT AREA ── */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--white);
+            font-weight: 700;
+        }
+        .page-header .subtitle {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn-primary {
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        .btn-primary:hover { background: var(--gold-light); }
+        .btn-secondary {
+            background: var(--navy-light);
+            color: var(--off-white);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        .btn-secondary:hover { border-color: var(--gold-dim); color: var(--gold-light); }
+
+        /* ── KPI CARDS ── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .kpi-card.gold::before   { background: var(--gold); }
+        .kpi-card.blue::before   { background: var(--sky); }
+        .kpi-card.green::before  { background: var(--success); }
+        .kpi-card.danger::before { background: var(--danger); }
+
+        .kpi-icon {
+            width: 38px; height: 38px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .kpi-card.gold   .kpi-icon { background: rgba(201,168,76,0.15); color: var(--gold); }
+        .kpi-card.blue   .kpi-icon { background: rgba(45,125,210,0.15); color: var(--sky-light); }
+        .kpi-card.green  .kpi-icon { background: rgba(46,184,126,0.15); color: var(--success); }
+        .kpi-card.danger .kpi-icon { background: rgba(224,82,82,0.15);  color: var(--danger); }
+
+        .kpi-value {
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+            font-family: 'Playfair Display', serif;
+        }
+        .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+        .kpi-delta {
+            position: absolute;
+            top: 18px; right: 18px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .kpi-delta.up   { color: var(--success); }
+        .kpi-delta.down { color: var(--danger); }
+
+        /* ── GRID ROWS ── */
+        .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .row-3col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title i { color: var(--gold); font-size: 0.82rem; }
+        .card-badge {
+            background: rgba(201,168,76,0.15);
+            color: var(--gold);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .card-body { padding: 16px 20px; }
+
+        /* ── CHARTS ── */
+        .chart-wrap { position: relative; height: 200px; }
+        .chart-wrap-tall { position: relative; height: 260px; }
+
+        /* ── RAYON TABLE ── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .data-table th {
+            color: var(--gold-dim);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 10px 12px;
+            color: var(--off-white);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+        .status-dot {
+            display: inline-block;
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .status-dot.active   { background: var(--success); }
+        .status-dot.inactive { background: var(--danger); }
+        .mahalla-count-pill {
+            background: rgba(45,125,210,0.2);
+            color: var(--sky-light);
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* ── STAT LIST ── */
+        .stat-list { display: flex; flex-direction: column; gap: 10px; }
+        .stat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+        }
+        .stat-row-label { color: var(--muted); }
+        .stat-row-value { color: var(--white); font-weight: 600; }
+        .progress-bar-wrap {
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            height: 5px;
+            flex: 1;
+            margin: 0 12px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--gold);
+        }
+        .progress-bar-fill.blue  { background: var(--sky); }
+        .progress-bar-fill.green { background: var(--success); }
+        .progress-bar-fill.warn  { background: var(--warn); }
+
+        /* ── ACTIVITY FEED ── */
+        .activity-list { display: flex; flex-direction: column; gap: 0; }
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.8rem;
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .activity-icon.gold  { background: rgba(201,168,76,0.15); color: var(--gold); }
+        .activity-icon.blue  { background: rgba(45,125,210,0.15); color: var(--sky-light); }
+        .activity-icon.green { background: rgba(46,184,126,0.15); color: var(--success); }
+        .activity-icon.warn  { background: rgba(224,153,58,0.15); color: var(--warn); }
+        .activity-text { color: var(--off-white); line-height: 1.4; }
+        .activity-time { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+
+        /* ── LOADING SPINNER ── */
+        .loading-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            padding: 20px 0;
+        }
+        .spinner {
+            width: 16px; height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── ERROR / DEMO NOTICE ── */
+        .notice {
+            background: rgba(45,125,210,0.1);
+            border: 1px solid rgba(45,125,210,0.3);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.78rem;
+            color: var(--sky-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── PAGES ── */
+        .page { display: none; }
+        .page.active { display: contents; }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.4s ease both; }
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.10s; }
+        .delay-3 { animation-delay: 0.15s; }
+        .delay-4 { animation-delay: 0.20s; }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--navy-mid);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 440px;
+            padding: 24px;
+        }
+        .modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 16px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            background: var(--navy);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 12px;
+            color: var(--white);
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 0.88rem;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold-dim);
+        }
+        .form-group select option { background: var(--navy-mid); }
+        .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+        /* ── MAHALLA DETAIL CARDS ── */
+        .mahalla-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .mahalla-card {
+            background: var(--navy);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mahalla-card:hover { border-color: var(--gold-dim); background: var(--navy-light); }
+        .mahalla-card .name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 4px;
+        }
+        .mahalla-card .rayon-tag {
+            font-size: 0.68rem;
+            color: var(--gold-dim);
+            letter-spacing: 0.5px;
+        }
+        .mahalla-card .stats-mini {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .mahalla-card .stat-mini {
+            display: flex;
+            flex-direction: column;
+        }
+        .mahalla-card .stat-mini .val {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            font-family: 'Playfair Display', serif;
+        }
+        .mahalla-card .stat-mini .lbl {
+            font-size: 0.62rem;
+            color: var(--muted);
+        }
+
+        /* ── SEARCH BAR ── */
+        .search-wrap {
+            position: relative;
+        }
+        .search-wrap i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        .search-wrap input {
+            background: var(--navy);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 12px 7px 30px;
+            color: var(--white);
+            font-size: 0.82rem;
+            font-family: 'Source Sans 3', sans-serif;
+            width: 200px;
+            transition: border-color 0.2s;
+        }
+        .search-wrap input:focus { outline: none; border-color: var(--gold-dim); }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="coat-of-arms">QR</div>
+        <div class="topbar-title">
+            <span class="main-title">SmartMahalla</span>
+            <span class="sub-title">Qoraqalpog'iston Respublikasi — Analitika tizimi</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <div class="topbar-clock">
+            <div id="clock-time">--:--:--</div>
+            <div id="clock-date">-- --- 2026</div>
+        </div>
+        <div class="user-badge">
+            <div class="avatar" id="user-avatar">?</div>
+            <span id="user-name">Foydalanuvchi</span>
+        </div>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Chiqish</button>
+    </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="nav-section-label">Asosiy</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+            <i class="fas fa-chart-line"></i> Bosh sahifa
+        </div>
+        <div class="nav-item" onclick="showPage('rayons')">
+            <i class="fas fa-map-marked-alt"></i> Rayonlar
+        </div>
+        <div class="nav-item" onclick="showPage('mahallas')">
+            <i class="fas fa-city"></i> Mahallalar
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <div class="nav-section-label">Ma'lumotlar</div>
+        <div class="nav-item" onclick="showPage('population')">
+            <i class="fas fa-users"></i> Aholi va bandlik
+        </div>
+        <div class="nav-item" onclick="showPage('infra')">
+            <i class="fas fa-road"></i> Infratuzilma
+        </div>
+        <div class="nav-item" onclick="showPage('map')">
+            <i class="fas fa-globe-asia"></i> Xarita
+        </div>
+
+<!--        <div class="sidebar-divider"></div>-->
+<!--        <div class="nav-section-label">Tizim</div>-->
+<!--        <div class="nav-item" onclick="showPage('users')">-->
+<!--            <i class="fas fa-user-shield"></i> Foydalanuvchilar-->
+<!--        </div>-->
+
+        <div class="sidebar-footer">
+            <div class="version-badge">SmartMahalla v1.0 · 2026</div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="content-area">
+
+        <!-- ═══════════════ DASHBOARD PAGE ═══════════════ -->
+        <div class="page active" id="page-dashboard">
+
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Analitika Paneli</h1>
+                    <div class="subtitle">Barcha ma'lumotlar real vaqt rejimida yangilanadi · API: localhost:8000</div>
+                </div>
+                <div class="header-actions">
+                    <div class="search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Qidirish..." id="global-search">
+                    </div>
+                    <button class="btn-secondary" onclick="refreshAll()"><i class="fas fa-sync-alt"></i> Yangilash</button>
+                </div>
+            </div>
+
+            <div id="api-notice" class="notice fade-up delay-1" style="display:none">
+                <i class="fas fa-info-circle"></i>
+                <span>API ga ulanib bo'lmadi (localhost:8000). Demo ma'lumotlar ko'rsatilmoqda. Token mavjud bo'lganda real ma'lumotlar yuklanadi.</span>
+            </div>
+
+            <!-- KPI ROW -->
+            <div class="kpi-row fade-up delay-1">
+                <div class="kpi-card gold">
+                    <div class="kpi-icon"><i class="fas fa-map-marked-alt"></i></div>
+                    <div class="kpi-value" id="kpi-rayons">—</div>
+                    <div class="kpi-label">Jami Rayonlar</div>
+                    <div class="kpi-delta up" id="kpi-rayons-delta"><i class="fas fa-arrow-up"></i>—</div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-icon"><i class="fas fa-city"></i></div>
+                    <div class="kpi-value" id="kpi-mahallas">—</div>
+                    <div class="kpi-label">Jami Mahallalar</div>
+                    <div class="kpi-delta up" id="kpi-mahallas-delta"><i class="fas fa-arrow-up"></i>—</div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-icon"><i class="fas fa-users"></i></div>
+                    <div class="kpi-value" id="kpi-population">—</div>
+                    <div class="kpi-label">Umumiy aholi soni</div>
+                    <div class="kpi-delta up"><i class="fas fa-arrow-up"></i>Yangilash</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="kpi-value" id="kpi-unemployment">—</div>
+                    <div class="kpi-label">Ishsizlik</div>
+                    <div class="kpi-delta down" id="kpi-unempl-delta"><i class="fas fa-arrow-down"></i>—</div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW -->
+            <div class="row-3col fade-up delay-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-bar"></i> Rayonlar bo'yicha mahallalar soni</div>
+                        <span class="card-badge">Jonli</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrap-tall">
+                            <canvas id="chart-rayons-mahallas"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-pie"></i> Faollik holati</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrap" style="height:150px;">
+                            <canvas id="chart-active-pie"></canvas>
+                        </div>
+                        <div class="stat-list" style="margin-top:12px;">
+                            <div class="stat-row">
+                                <span class="stat-row-label"><span class="status-dot active"></span>Faol mahallalar</span>
+                                <div class="progress-bar-wrap"><div class="progress-bar-fill green" id="bar-active" style="width:0%"></div></div>
+                                <span class="stat-row-value" id="val-active">—</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-row-label"><span class="status-dot inactive"></span>Nofaol</span>
+                                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="background:var(--danger);width:0%" id="bar-inactive"></div></div>
+                                <span class="stat-row-value" id="val-inactive">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM ROW -->
+            <div class="row-2col fade-up delay-3">
+                <!-- Rayons table -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-table"></i> Rayonlar ro'yxati</div>
+                        <button class="btn-primary" onclick="openAddRayonModal()"><i class="fas fa-plus"></i> Qo'shish</button>
+                    </div>
+                    <div class="card-body" style="padding:0;">
+                        <div id="rayons-table-wrap">
+                            <div class="loading-row" style="padding:20px;"><div class="spinner"></div> Yuklanmoqda...</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Activity -->
+<!--                <div class="card">-->
+<!--                    <div class="card-header">-->
+<!--                        <div class="card-title"><i class="fas fa-history"></i> So'nggi faollik</div>-->
+<!--                    </div>-->
+<!--                    <div class="card-body">-->
+<!--                        <div class="activity-list" id="activity-list">-->
+<!--                            <div class="loading-row"><div class="spinner"></div> Yuklanmoqda...</div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+            </div>
+
+        </div><!-- /dashboard -->
+
+        <!-- ═══════════════ RAYONS PAGE ═══════════════ -->
+        <div class="page" id="page-rayons">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Rayonlar</h1>
+                    <div class="subtitle">Qoraqalpog'iston Respublikasi hududiy bo'linmalar</div>
+                </div>
+                <button class="btn-primary" onclick="openAddRayonModal()"><i class="fas fa-plus"></i> Yangi Rayon</button>
+            </div>
+            <div class="card fade-up delay-1">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-list"></i> Barcha rayonlar</div>
+                    <span class="card-badge" id="rayon-count-badge">—</span>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div id="rayons-full-table">
+                        <div class="loading-row" style="padding:20px;"><div class="spinner"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ MAHALLAS PAGE ═══════════════ -->
+        <div class="page" id="page-mahallas">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Mahallalar</h1>
+                    <div class="subtitle">Barcha mahallalar ro'yxati va tahlili</div>
+                </div>
+                <button class="btn-primary" onclick="openAddMahallaModal()"><i class="fas fa-plus"></i> Yangi Mahalla</button>
+            </div>
+            <div id="mahallas-grid" class="mahalla-grid fade-up delay-1">
+                <div class="loading-row"><div class="spinner"></div> Mahallalar yuklanmoqda...</div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ POPULATION PAGE ═══════════════ -->
+        <div class="page" id="page-population">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Aholi va Bandlik</h1>
+                    <div class="subtitle">Demografik ko'rsatkichlar va bandlik tahlili</div>
+                </div>
+            </div>
+            <div class="kpi-row fade-up delay-1">
+                <div class="kpi-card blue">
+                    <div class="kpi-icon"><i class="fas fa-user-friends"></i></div>
+                    <div class="kpi-value" id="pop-total">—</div>
+                    <div class="kpi-label">Jami aholi soni</div>
+                </div>
+                <div class="kpi-card gold">
+                    <div class="kpi-icon"><i class="fas fa-home"></i></div>
+                    <div class="kpi-value" id="pop-households">—</div>
+                    <div class="kpi-label">Uy-xonadonlar</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="kpi-value" id="pop-poor">—</div>
+                    <div class="kpi-label">Kambag'al oilalar</div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="kpi-value" id="pop-employed">—</div>
+                    <div class="kpi-label">Band aholi</div>
+                </div>
+            </div>
+            <div class="row-2col fade-up delay-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-area"></i> Bandlik ko'rsatkichlari</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrap-tall">
+                            <canvas id="chart-employment"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-bar"></i> Ijtimoiy himoya</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-wrap-tall">
+                            <canvas id="chart-social"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ INFRA PAGE ═══════════════ -->
+        <div class="page" id="page-infra">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Infratuzilma Tahlili</h1>
+                    <div class="subtitle">Muhandislik kommunikatsiyalari va obyektlar holati</div>
+                </div>
+            </div>
+            <div class="kpi-row fade-up delay-1">
+                <div class="kpi-card gold">
+                    <div class="kpi-icon"><i class="fas fa-road"></i></div>
+                    <div class="kpi-value" id="inf-roads">—</div>
+                    <div class="kpi-label">Yo'llar uzunligi (km)</div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-icon"><i class="fas fa-water"></i></div>
+                    <div class="kpi-value" id="inf-water">—</div>
+                    <div class="kpi-label">Toza suv ta'minoti (%)</div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+                    <div class="kpi-value" id="inf-gas">—</div>
+                    <div class="kpi-label">Gaz ta'minoti (%)</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="kpi-value" id="inf-power">—</div>
+                    <div class="kpi-label">Elektr uzilishlari</div>
+                </div>
+            </div>
+            <div class="card fade-up delay-2">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-chart-bar"></i> Infratuzilma ko'rsatkichlari (mahallalar bo'yicha)</div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-wrap-tall" style="height:300px;">
+                        <canvas id="chart-infra"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ MAP PAGE ═══════════════ -->
+        <div class="page" id="page-map">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Hududiy Xarita</h1>
+                    <div class="subtitle">Qoraqalpog'iston mahallalari geografiyasi</div>
+                </div>
+            </div>
+            <div class="card fade-up delay-1" style="height:500px;">
+                <div class="card-body" style="height:100%;padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+                    <div style="font-size:3rem;opacity:0.2;"><i class="fas fa-map"></i></div>
+                    <div style="color:var(--muted);font-size:0.88rem;">Xarita moduli yuklanmoqda</div>
+                    <a href="/map/" target="_blank" class="btn-primary" style="text-decoration:none;margin-top:8px;">
+                        <i class="fas fa-external-link-alt"></i> Xaritani alohida ochish
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════ USERS PAGE ═══════════════ -->
+        <div class="page" id="page-users">
+            <div class="page-header fade-up">
+                <div>
+                    <h1>Foydalanuvchilar</h1>
+                    <div class="subtitle">Tizim foydalanuvchilari va ruxsatlar</div>
+                </div>
+            </div>
+            <div class="card fade-up delay-1">
+                <div class="card-body">
+                    <div class="notice">
+                        <i class="fas fa-lock"></i>
+                        Bu bo'lim faqat administrator uchun. Django Admin panelida boshqariladi.
+                        <a href="http://127.0.0.1:8000/admin/" target="_blank" style="color:var(--gold-light);margin-left:8px;">Admin panelini ochish →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /content-area -->
+</div><!-- /layout -->
+
+<!-- ═══════ ADD RAYON MODAL ═══════ -->
+<div class="modal-overlay" id="modal-add-rayon">
+    <div class="modal">
+        <h2><i class="fas fa-map-marked-alt"></i> Yangi Rayon qo'shish</h2>
+        <div class="form-group">
+            <label>Rayon nomi</label>
+            <input type="text" id="inp-rayon-name" placeholder="Masalan: Nukus tumani">
+        </div>
+        <div class="form-group">
+            <label>Viloyat / Hudud</label>
+            <input type="text" id="inp-rayon-region" value="Qoraqalpog'iston" placeholder="Qoraqalpog'iston">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('modal-add-rayon')">Bekor qilish</button>
+            <button class="btn-primary" onclick="submitAddRayon()"><i class="fas fa-save"></i> Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════ ADD MAHALLA MODAL ═══════ -->
+<div class="modal-overlay" id="modal-add-mahalla">
+    <div class="modal">
+        <h2><i class="fas fa-city"></i> Yangi Mahalla qo'shish</h2>
+        <div class="form-group">
+            <label>Rayon</label>
+            <select id="inp-mahalla-rayon"></select>
+        </div>
+        <div class="form-group">
+            <label>Mahalla nomi</label>
+            <input type="text" id="inp-mahalla-name" placeholder="Mahalla nomi">
+        </div>
+        <div class="form-group">
+            <label>Tavsif</label>
+            <textarea id="inp-mahalla-desc" rows="3" placeholder="Qisqacha tavsif..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeModal('modal-add-mahalla')">Bekor qilish</button>
+            <button class="btn-primary" onclick="submitAddMahalla()"><i class="fas fa-save"></i> Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════ */
+const API = localStorage.getItem('api_url') || 'http://127.0.0.1:8000'
+let access = localStorage.getItem('access') || null
+let rayonsData  = []
+let mahallasData = []
+let chartsInited = {}
+
+/* ═══════════════════════════════════════════════
+   CLOCK
+═══════════════════════════════════════════════ */
+const months = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr']
+function tickClock() {
+    const now = new Date()
+    document.getElementById('clock-time').textContent =
+        now.toTimeString().slice(0,8)
+    document.getElementById('clock-date').textContent =
+        `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`
+}
+tickClock(); setInterval(tickClock, 1000)
+
+/* ═══════════════════════════════════════════════
+   AUTH CHECK
+═══════════════════════════════════════════════ */
+;(function() {
+    if (!access) {
+        location.assign('/auth/')
+        return
+    }
+    // Show username from JWT (base64 decode payload)
+    try {
+        const payload = JSON.parse(atob(access.split('.')[1]))
+        const uname = payload.username || payload.user_id || 'Admin'
+        document.getElementById('user-name').textContent = uname
+        document.getElementById('user-avatar').textContent = String(uname).charAt(0).toUpperCase()
+    } catch(e) {}
+})()
+
+function logout() {
+    localStorage.removeItem('access')
+    localStorage.removeItem('refresh')
+    location.assign('/auth/')
+}
+
+/* ═══════════════════════════════════════════════
+   API HELPERS
+═══════════════════════════════════════════════ */
+async function apiFetch(path) {
+    const r = await fetch(API + path, {
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` }
+    })
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.json()
+}
+
+async function apiPost(path, body) {
+    const r = await fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` },
+        body: JSON.stringify(body)
+    })
+    return r.json()
+}
+
+/* ═══════════════════════════════════════════════
+   DEMO DATA (used when API unavailable)
+═══════════════════════════════════════════════ */
+function getDemoRayons() {
+    return {
+        count: 14,
+        results: [
+            {id:1, name:'Nukus tumani',     region:"Qoraqalpog'iston", is_active:true,  mahalla_count:18},
+            {id:2, name:'Chimboy tumani',   region:"Qoraqalpog'iston", is_active:true,  mahalla_count:12},
+            {id:3, name:'Qo\'ng\'irot',     region:"Qoraqalpog'iston", is_active:true,  mahalla_count:9},
+            {id:4, name:'Mo\'ynoq tumani',  region:"Qoraqalpog'iston", is_active:true,  mahalla_count:7},
+            {id:5, name:'Xo\'jayli tumani', region:"Qoraqalpog'iston", is_active:true,  mahalla_count:11},
+            {id:6, name:'Kegeyli tumani',   region:"Qoraqalpog'iston", is_active:true,  mahalla_count:8},
+            {id:7, name:'Qorao\'zak',       region:"Qoraqalpog'iston", is_active:true,  mahalla_count:6},
+            {id:8, name:'Turtkul tumani',   region:"Qoraqalpog'iston", is_active:true,  mahalla_count:14},
+            {id:9, name:'Beruniy tumani',   region:"Qoraqalpog'iston", is_active:true,  mahalla_count:10},
+            {id:10,name:'Amudaryo tumani',  region:"Qoraqalpog'iston", is_active:false, mahalla_count:5},
+            {id:11,name:'Ellikkala',        region:"Qoraqalpog'iston", is_active:true,  mahalla_count:13},
+            {id:12,name:'Sho\'raxon',       region:"Qoraqalpog'iston", is_active:true,  mahalla_count:8},
+            {id:13,name:'Taxtako\'pir',     region:"Qoraqalpog'iston", is_active:true,  mahalla_count:7},
+            {id:14,name:'Qanliko\'l',       region:"Qoraqalpog'iston", is_active:true,  mahalla_count:9},
+        ]
+    }
+}
+
+function getDemoMahallas() {
+    const names = ['Dostlik','Yangiobod','Navro\'z','Bahor','Guliston','Tinchlik','Mehr','Mustaqillik',
+                   'Sharq','G\'arbiy','Oqdaryo','Qo\'shtepa','Olmazor','Bog\'iston','Markaziy','Ko\'ktepa']
+    return {
+        count: 137,
+        results: names.map((n,i) => ({
+            id: i+1,
+            name: n,
+            is_active: i % 5 !== 3,
+            rayon: getDemoRayons().results[i % 14],
+            description: "Mahalla tavsifi"
+        }))
+    }
+}
+
+function getDemoPopStats() {
+    return { total: 124830, households: 28400, poor_families: 3200, employed: 68900 }
+}
+
+/* ═══════════════════════════════════════════════
+   LOAD DATA
+═══════════════════════════════════════════════ */
+let usingDemo = false
+
+async function loadRayons() {
+    try {
+        const data = await apiFetch('/api/rayon/')
+        rayonsData = data.results
+        return data
+    } catch(e) {
+        usingDemo = true
+        document.getElementById('api-notice').style.display = 'flex'
+        const data = getDemoRayons()
+        rayonsData = data.results
+        return data
+    }
+}
+
+async function loadMahallas() {
+    try {
+        const data = await apiFetch('/api/mahalla/')
+        mahallasData = data.results
+        return data
+    } catch(e) {
+        const data = getDemoMahallas()
+        mahallasData = data.results
+        return data
+    }
+}
+
+async function loadPopStats() {
+    const data = await apiFetch('/api/analysis/')
+    return data
+}
+
+async function loadByMahallaPopStates() {
+    const data = await apiFetch('/api/analysis/more/')
+    return data
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER KPI
+═══════════════════════════════════════════════ */
+function renderKPI(rayons, mahallas, popStats) {
+    document.getElementById('kpi-rayons').textContent    = rayons.count
+    document.getElementById('kpi-mahallas').textContent  = mahallas.count
+    document.getElementById('kpi-rayons-delta').innerHTML   = '<i class="fas fa-arrow-up"></i>' + rayons.count
+    document.getElementById('kpi-mahallas-delta').innerHTML = '<i class="fas fa-arrow-up"></i>' + mahallas.count
+
+    // const popStats = getDemoPopStats()
+    console.log("POPSTATS: ", popStats)
+    document.getElementById('kpi-population').textContent   = formatNum(popStats.aholivabandlik.total)
+    document.getElementById('kpi-unemployment').textContent = formatNum(popStats.aholivabandlik.unemployment)
+    document.getElementById('kpi-unempl-delta').innerHTML   = '<i class="fas fa-arrow-down"></i>-1.2%'
+
+    document.getElementById('pop-total').textContent      = formatNum(popStats.aholivabandlik.total)
+    document.getElementById('pop-households').textContent = formatNum(popStats.aholivabandlik.households)
+    document.getElementById('pop-poor').textContent       = formatNum(popStats.aholivabandlik.poor_families)
+    document.getElementById('pop-employed').textContent   = formatNum(popStats.aholivabandlik.employed)
+
+    document.getElementById('inf-roads').textContent = formatNum(popStats.infratuzulma.yollar_uzunligi)
+    document.getElementById('inf-water').textContent = formatNum(popStats.infratuzulma.toza_ichimlik_suv_taminoti)
+    document.getElementById('inf-gas').textContent   = formatNum(popStats.infratuzulma.gaz_bilantaminlanganlar)
+    document.getElementById('inf-power').textContent = formatNum(popStats.infratuzulma.elektr_uzulishlari)
+}
+
+function formatNum(n) {
+    return n >= 1000 ? (n/1000).toFixed(0) + ' 000+' : String(n)
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER RAYONS TABLE
+═══════════════════════════════════════════════ */
+function renderRayonsTable(container, data) {
+    const rows = data.results.map(r => `
+        <tr>
+            <td><span class="status-dot ${r.is_active ? 'active' : 'inactive'}"></span>${r.name}</td>
+            <td style="color:var(--muted)">${r.region}</td>
+            <td><span class="mahalla-count-pill">${r.mahalla_count || '—'}</span></td>
+            <td style="color:${r.is_active ? 'var(--success)':'var(--danger)'}">
+                ${r.is_active ? 'Faol' : 'Nofaol'}
+            </td>
+        </tr>
+    `).join('')
+
+    container.innerHTML = `
+        <table class="data-table">
+            <thead><tr>
+                <th>Rayon nomi</th>
+                <th>Viloyat</th>
+                <th>Mahallalar</th>
+                <th>Holat</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+        </table>`
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER MAHALLAS GRID
+═══════════════════════════════════════════════ */
+function renderMahallasGrid(data) {
+    const grid = document.getElementById('mahallas-grid')
+    if (!data.results.length) {
+        grid.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;">Mahallalar topilmadi</div>'
+        return
+    }
+    grid.innerHTML = data.results.map(m => `
+        <div class="mahalla-card">
+            <div class="name"><span class="status-dot ${m.is_active ? 'active':'inactive'}"></span>${m.name}</div>
+            <div class="rayon-tag">${m.rayon?.name || '—'} · ${m.rayon?.region || ''}</div>
+            <div class="stats-mini">
+                <div class="stat-mini"><span class="val">${m.is_active ? 'Faol' : 'Nofaol'}</span><span class="lbl">Holat</span></div>
+            </div>
+        </div>
+    `).join('')
+}
+
+/* ═══════════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════════ */
+const CHART_DEFAULTS = {
+    color: 'rgba(255,255,255,0.7)',
+    grid: 'rgba(255,255,255,0.06)',
+    fontFamily: "'Source Sans 3', sans-serif",
+}
+
+Chart.defaults.color = CHART_DEFAULTS.color
+Chart.defaults.font.family = CHART_DEFAULTS.fontFamily
+
+function destroyChart(id) {
+    if (chartsInited[id]) { chartsInited[id].destroy(); delete chartsInited[id] }
+}
+
+function buildRayonMahallaChart(rayons) {
+    destroyChart('chart-rayons-mahallas')
+    const ctx = document.getElementById('chart-rayons-mahallas')
+    if (!ctx) return
+
+    const labels = rayons.results.map(r => r.name.replace(' tumani',''))
+    const vals   = rayons.results.map(r => r.mahalla_count || Math.floor(Math.random()*12)+4)
+    chartsInited['chart-rayons-mahallas'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Mahallalar soni',
+                data: vals,
+                backgroundColor: 'rgba(201,168,76,0.75)',
+                borderColor: 'rgba(201,168,76,1)',
+                borderWidth: 1,
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: CHART_DEFAULTS.grid }, ticks: { font: { size: 10 } } },
+                y: { grid: { color: CHART_DEFAULTS.grid }, beginAtZero: true }
+            }
+        }
+    })
+}
+
+function buildActivePieChart(mahallas) {
+    destroyChart('chart-active-pie')
+    const ctx = document.getElementById('chart-active-pie')
+    if (!ctx) return
+    const active   = mahallas.results.filter(m => m.is_active).length
+    const inactive = mahallas.results.filter(m => !m.is_active).length
+    const total    = mahallas.results.length || 1
+    document.getElementById('val-active').textContent   = active
+    document.getElementById('val-inactive').textContent = inactive
+    document.getElementById('bar-active').style.width   = (active/total*100)+'%'
+    document.getElementById('bar-inactive').style.width = (inactive/total*100)+'%'
+    chartsInited['chart-active-pie'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Faol','Nofaol'],
+            datasets: [{ data:[active,inactive], backgroundColor:['#2eb87e','#e05252'], borderWidth:0 }]
+        },
+        options: {
+            responsive:true, maintainAspectRatio:false,
+            cutout:'70%',
+            plugins: { legend: { position:'bottom', labels:{ font:{size:11} } } }
+        }
+    })
+}
+
+function buildEmploymentChart() {
+    destroyChart('chart-employment')
+    const ctx = document.getElementById('chart-employment')
+    if (!ctx) return
+
+    loadPopStats().then(data => {
+        console.log(data.horiijga_ketkan_migrantlar)
+        chartsInited['chart-employment'] = new Chart(ctx, {
+            type:'bar',
+            data:{
+                labels:['Aholi soni','Ishsizlar','Mehnat resursi','Rasmiy ishchi','Norasmiy sektor','Migrantlar'],
+                datasets:[{
+                    data:[data.total, data.aholivabandlik.unemployment, data.aholivabandlik.mehnat_resurslar, data.employed, data.aholivabandlik.norasmi_sektorda_bandlik, data.aholivabandlik.horiijga_ketkan_migrantlar],
+                    backgroundColor:['#2d7dd2','#e05252','#c9a84c','#2eb87e','#e0993a','#9b59b6'],
+                    borderRadius:4
+                }]
+            },
+            options:{
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales:{
+                    x:{ grid:{color:CHART_DEFAULTS.grid}, ticks:{font:{size:10}} },
+                    y:{ grid:{color:CHART_DEFAULTS.grid}, beginAtZero:true }
+                }
+            }
+        })
+    })
+}
+
+function buildSocialChart() {
+    destroyChart('chart-social')
+    const ctx = document.getElementById('chart-social')
+    if (!ctx) return
+
+    loadPopStats().then(data => {
+        chartsInited['chart-social'] = new Chart(ctx, {
+            type:'bar',
+            data:{
+                labels:["Bola nafaqa",'Ijtimoiy himoya','Kam ta\'minlangan'],
+                datasets:[{
+                    data:[data.aholivabandlik.bola_nafaqa_oluvchilar, data.aholivabandlik.ijtimoyi_himoyaga_muqtoj_aholi, data.aholivabandlik.kam_taminlangan_oylalar],
+                    backgroundColor:'rgba(45,125,210,0.7)',
+                    borderRadius:4
+                }]
+            },
+            options:{
+                indexAxis:'y',
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{display:false} },
+                scales:{
+                    x:{grid:{color:CHART_DEFAULTS.grid}},
+                    y:{grid:{display:false}, ticks:{font:{size:11}}}
+                }
+            }
+        })
+    })
+}
+
+function buildInfraChart() {
+    destroyChart('chart-infra')
+    const ctx = document.getElementById('chart-infra')
+    if (!ctx) return
+    const labels = mahallasData.slice(0,8).map(m => m.name)
+
+    loadByMahallaPopStates().then(data => {
+
+        console.log("loadByMahallaPopStates: ", data)
+        chartsInited['chart-infra'] = new Chart(ctx, {
+            type:'bar',
+            data:{
+                labels,
+                datasets:[
+                    { label:"Yo'llar (km)",  data:[labels.map(name => data[name].infratuzulma[0].yollar_uzunligi)], backgroundColor:'rgba(201,168,76,0.7)', borderRadius:3 },
+                    { label:"Suv (%)",       data:[labels.map(name => data[name].infratuzulma[0].toza_ichimlik_suv_taminoti)], backgroundColor:'rgba(45,125,210,0.7)', borderRadius:3 },
+                    { label:"Gaz (%)",       data:[labels.map(name => data[name].infratuzulma[0].gaz_bilantaminlanganlar)], backgroundColor:'rgba(46,184,126,0.7)', borderRadius:3 },
+                ]
+            },
+            options:{
+                responsive:true, maintainAspectRatio:false,
+                plugins:{ legend:{ labels:{font:{size:11}} } },
+                scales:{
+                    x:{grid:{color:CHART_DEFAULTS.grid}},
+                    y:{grid:{color:CHART_DEFAULTS.grid}, beginAtZero:true}
+                }
+            }
+        })
+    })
+}
+
+/* ═══════════════════════════════════════════════
+   ACTIVITY FEED
+═══════════════════════════════════════════════ */
+function renderActivity() {
+    const items = [
+        { icon:'gold',  fa:'fa-plus-circle', text:'Yangi mahalla qo\'shildi: <b>Dostlik</b>', time:'5 daqiqa oldin' },
+        { icon:'blue',  fa:'fa-edit',         text:'Rayon ma\'lumotlari yangilandi: <b>Nukus tumani</b>', time:'18 daqiqa oldin' },
+        { icon:'green', fa:'fa-check-circle',  text:'Infratuzilma tahlili yuklandi', time:'1 soat oldin' },
+        { icon:'warn',  fa:'fa-exclamation',   text:'Mo\'ynoq tumani: ishsizlik darajasi oshdi', time:'2 soat oldin' },
+        { icon:'gold',  fa:'fa-user-plus',     text:'Yangi xodim biriktirildi: Mahalla #7', time:'3 soat oldin' },
+        { icon:'blue',  fa:'fa-sync',          text:'Barcha ma\'lumotlar sinxronlandi', time:'5 soat oldin' },
+    ]
+    // document.getElementById('activity-list').innerHTML = items.map(i => `
+    //     <div class="activity-item">
+    //         <div class="activity-icon ${i.icon}"><i class="fas ${i.fa}"></i></div>
+    //         <div>
+    //             <div class="activity-text">${i.text}</div>
+    //             <div class="activity-time"><i class="fas fa-clock" style="margin-right:3px"></i>${i.time}</div>
+    //         </div>
+    //     </div>
+    // `).join('')
+}
+
+/* ═══════════════════════════════════════════════
+   INIT DASHBOARD
+═══════════════════════════════════════════════ */
+async function initDashboard() {
+    const [rayons, mahallas, popStats] = await Promise.all([loadRayons(), loadMahallas(), loadPopStats()])
+    renderKPI(rayons, mahallas, popStats)
+
+    // Rayons table in dashboard
+    const wrap = document.getElementById('rayons-table-wrap')
+    if (wrap) renderRayonsTable(wrap, rayons)
+
+    // Activity
+    renderActivity()
+
+    // Charts
+    setTimeout(() => {
+        buildRayonMahallaChart(rayons)
+        buildActivePieChart(mahallas)
+    }, 100)
+}
+
+async function refreshAll() {
+    await initDashboard()
+}
+
+/* ═══════════════════════════════════════════════
+   PAGE NAVIGATION
+═══════════════════════════════════════════════ */
+function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+    document.getElementById('page-' + name).classList.add('active')
+
+    const navMap = { dashboard:'Bosh sahifa', rayons:'Rayonlar', mahallas:'Mahallalar',
+                     population:'Aholi va bandlik', infra:'Infratuzilma', map:'Xarita', users:'Foydalanuvchilar' }
+    document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.textContent.trim() === navMap[name]) n.classList.add('active')
+    })
+
+    // Lazy init page-specific content
+    if (name === 'rayons') {
+        const wrap = document.getElementById('rayons-full-table')
+        if (rayonsData.length) {
+            renderRayonsTable(wrap, { results: rayonsData })
+            document.getElementById('rayon-count-badge').textContent = `${rayonsData.length} ta rayon`
+        }
+    }
+    if (name === 'mahallas') {
+        if (mahallasData.length) renderMahallasGrid({ results: mahallasData })
+    }
+    if (name === 'population') {
+        setTimeout(() => { buildEmploymentChart(); buildSocialChart() }, 100)
+    }
+    if (name === 'infra') {
+        setTimeout(() => buildInfraChart(), 100)
+    }
+}
+
+/* ═══════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════ */
+function openAddRayonModal() {
+    document.getElementById('modal-add-rayon').classList.add('open')
+}
+function openAddMahallaModal() {
+    const sel = document.getElementById('inp-mahalla-rayon')
+    sel.innerHTML = rayonsData.map(r => `<option value="${r.id}">${r.name}</option>`).join('')
+    document.getElementById('modal-add-mahalla').classList.add('open')
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('open')
+}
+
+async function submitAddRayon() {
+    const name   = document.getElementById('inp-rayon-name').value.trim()
+    const region = document.getElementById('inp-rayon-region').value.trim()
+    if (!name) { alert("Rayon nomini kiriting"); return }
+    if (usingDemo) {
+        alert('Demo rejim: API ga ulanib bo\'lmadi. Haqiqiy ma\'lumotlar saqlanmaydi.')
+        closeModal('modal-add-rayon')
+        return
+    }
+    const res = await apiPost('/api/rayon/', { name, region })
+    // if (res.id) { closeModal('modal-add-rayon'); await initDashboard() }
+    if (res.id) {
+        sessionStorage.setItem("query", "rayon")
+        sessionStorage.setItem("query_id", res.id)
+        location.assign("/add_coordinates/")
+    }
+    else alert(JSON.stringify(res))
+}
+
+async function submitAddMahalla() {
+    const rayon_id = document.getElementById('inp-mahalla-rayon').value
+    const name     = document.getElementById('inp-mahalla-name').value.trim()
+    const desc     = document.getElementById('inp-mahalla-desc').value.trim()
+    if (!name) { alert("Mahalla nomini kiriting"); return }
+    if (usingDemo) {
+        alert('Demo rejim: API ga ulanib bo\'lmadi.')
+        closeModal('modal-add-mahalla')
+        return
+    }
+    const res = await apiPost('/api/mahalla/', { rayon_id, name, description: desc })
+    if (res.id) { closeModal('modal-add-mahalla'); await initDashboard() }
+    else alert(JSON.stringify(res))
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open') })
+})
+
+/* ═══════════════════════════════════════════════
+   GLOBAL SEARCH
+═══════════════════════════════════════════════ */
+document.getElementById('global-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase()
+    // Highlight matching rows
+    document.querySelectorAll('.data-table tr').forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none'
+    })
+})
+
+/* ═══════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════ */
+initDashboard()
+</script>
+</body>
+</html>

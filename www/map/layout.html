@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GIS System Demo</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 100vh;
+        }
+
+        .info-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            width: 220px;
+        }
+
+        .info-box h3 {
+            margin: 0 0 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="info-box" id="info">
+    <h3>Участок</h3>
+    <p>Наведи на участок</p>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map('map').setView([42.595880,59.537927], 15  );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const infoBox = document.getElementById("info");
+
+    function onHover(feature, layer) {
+        layer.on({
+            mouseover: function (e) {
+                layer.setStyle({
+                    weight: 3,
+                    color: '#000',
+                    fillOpacity: 0.7
+                });
+
+                infoBox.innerHTML = `
+                    <h3>${feature.properties.name}</h3>
+                    <p>Район: ${feature.properties.district}</p>
+                    <p>Статус: ${feature.properties.status}</p>
+                `;
+            },
+            mouseout: function (e) {
+                geojson.resetStyle(layer);
+                infoBox.innerHTML = `<h3>Участок</h3><p>Наведи на участок</p>`;
+            },
+            click: function () {
+                alert("Переход к: " + feature.properties.name);
+                // window.location.href = "/plot/" + feature.properties.id;
+            }
+        });
+    }
+
+    const plots = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": 1,
+                    "name": "ITDataZone",
+                    "district": "Махалля 1",
+                    "status": "Активный"
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[[59.537691, 42.595600], [59.538326, 42.596015], [59.536872, 42.596184]]]
+                }
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": 2,
+                    "name": "Участок B",
+                    "district": "Махалля 2",
+                    "status": "Проект"
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[]]
+                }
+            },
+        ]
+    };
+
+    map.on("click", e => {
+        var lat = e.latlng.lat
+        var lng = e.latlng.lng
+        plots.features[1].geometry.coordinates[0].push([lng, lat])
+    })
+
+    setInterval(() => {
+        console.log(plots.features[0].geometry.coordinates[0])
+        const geojson = L.geoJSON(plots, {
+            style: function (feature) {
+                switch (feature.properties.status) {
+                    case "Активный": return { color: "green" };
+                    case "Проект": return { color: "blue" };
+                    case "На проверке": return { color: "orange" };
+                }
+            },
+            onEachFeature: onHover
+        }).addTo(map);
+    }, 1000)
+
+</script>
+
+</body>
+</html>

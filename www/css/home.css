@@ -1,0 +1,42 @@
+:root {
+    --first-color: #4f46e5;
+    --second-color: #f9fafb;
+    --third-color: #999ea8;
+}
+main {
+    display: flex;
+    flex-direction: column;
+    padding: 1em;
+}
+.chart-box {
+    display: flex;
+    width: 100%;
+    height: 30%;
+    font-size: .5em;
+    position: relative;
+}
+.chart-box #chartBox { height: 100px; width: 100px; position: absolute; }
+
+.rayons-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 250px));
+    gap: .5em;
+}
+.rayons-list .rayon {
+    border: 2px solid var(--first-color);
+    color: var(--first-color);
+    border-radius: .5em;
+    overflow: hidden;
+    font-size: 1.5em;
+}
+.rayons-list .rayon .title {
+    background: var(--first-color);
+    color: white;
+    padding: .25em;
+    font-size: 1.25em;
+    font-weight: 750;
+}
+.rayons-list .rayon .footer {
+    text-align: end;
+    padding: .5em;
+}

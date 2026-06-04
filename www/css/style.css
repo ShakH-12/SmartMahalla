@@ -1,0 +1,123 @@
+* {
+    margin: 0;
+    padding: 0;
+    outline: 0;
+    box-sizing: border-box;
+    user-select: none;
+    font-family: "Stack Sans Notch", sans-serif;
+}
+
+:root {
+    --first-color: #4f46e5;
+    --second-color: #f9fafb;
+    --third-color: #999ea8;
+}
+body { background: var(--second-color) }
+.center-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25em;
+    background: white;
+    box-shadow: 0 0 .25em grey;
+    padding: 1.5em;
+    border-radius: 1em;
+}
+form .form-header {
+    padding: 1em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5em;
+}
+.logo {
+    background: var(--first-color);
+    color: white;
+    width: min-content;
+    font-size: 2em;
+    font-weight: 750;
+    padding: .35em .25em;
+    border-radius: .25em;
+}
+form .input-box {
+    background: none;
+    border: 1px solid var(--third-color);
+    padding: .5em;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    border-radius: .25em;
+    margin: .25em 0;
+}
+form .input-box input {
+    background: none;
+    border: none;
+    width: 100%;
+    font-size: 1.25em;
+}
+form button {
+    background: var(--first-color);
+    color: white;
+    border: 1px solid var(--first-color);
+    padding: .5em;
+    font-size: 1.25em;
+    width: 100%;
+    border-radius: .25em;
+}
+form button:active {
+    background: white;
+    color: var(--first-color)
+}
+header {
+    padding: 1em;
+    background: white;
+    border: 1px solid var(--third-color);
+    z-index: 99;
+}
+header .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: .25em;
+}
+main {
+    display: grid;
+    grid-template-columns: 15% 1fr;
+    height: 90%;
+}
+main aside {
+    background: white;
+    border: 1px solid var(--third-color);
+    padding: 1em;
+    height: 100%;
+    z-index: 1;
+}
+main content { border: 1px solid var(--third-color) }
+main content iframe {
+    border: none;
+    height: 100%;
+    width: 100%;
+}
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: .25em;
+}
+.links .link {
+    display: flex;
+    align-items: center;
+    gap: .25em;
+    border-radius: .5em;
+    border: 1px solid var(--third-color);
+    padding: .5em;
+    font-size: 1.25em;
+}
+.links .link:hover {
+    border: 1px solid var(--first-color);
+    color: var(--first-color)
+}

@@ -1,0 +1,37 @@
+```json
+{
+  "good_businesses": [
+    "Tikuvchilik sexlari va atelyelar (ayollar ishsizligini kamaytirish va hunarmandchilikni rivojlantirish uchun)",
+    "Konditerlik va ovqatlanish shaxobchalari (kichik kafelar, onlayn yetkazib berish xizmatlari)",
+    "Qishloq xo'jaligi mahsulotlarini yetishtirish va qayta ishlash (sug'oriladigan yerlar mavjudligi hisobiga)",
+    "Go'zallik salonlari va sartaroshxonalar (xizmat ko'rsatish sektoridagi ehtiyojdan kelib chiqib)",
+    "Kasb-hunar o'rgatish markazlari (ishsizlikni kamaytirish va malakali kadrlar tayyorlash uchun)",
+    "Kichik ishlab chiqarish korxonalari (masalan, qurilish materiallari, suvenirlar)"
+  ],
+  "missing_businesses": [
+    "Zamonaviy IT xizmatlari (SMM, grafik dizayn, veb-dizayn) – yoshlar ishsizligini kamaytirish uchun",
+    "Toza ichimlik suvi yetkazib berish va kanalizatsiya tizimini yaxshilashga qaratilgan xizmatlar",
+    "Sog'liqni saqlash va profilaktika markazlari (aholi salomatligini yaxshilash uchun)",
+    "Bolalar bog'chalari va maktabgacha ta'lim muassasalari (ayollarning bandligini oshirish uchun)",
+    "Energiya samaradorligini oshirish va muqobil energiya manbalaridan foydalanish bo'yicha loyihalar",
+    "Qurilish va ta'mirlash xizmatlari (infratuzilmani yaxshilash ehtiyoji tufayli)"
+  ],
+  "urgent_city_problems": [
+    "Ishsizlikning yuqori darajasi (umumiy, yoshlar va ayollar orasida) – aholining asosiy muammosi hisoblanadi. Ayniqsa, Aqmang'itda rasmiy ishsizlik 95%, Some'da 67%.",
+    "Aholining kambag'allik darajasi yuqoriligi (Aqmang'itda 63%, Some'da 76%) – ijtimoiy himoyaga muhtojlar soni ko'p.",
+    "Toza ichimlik suvi ta'minotining yomon ahvoli (ikkala mahallada ham past ko'rsatkichlar).",
+    "Infratuzilmaning yetarli emasligi va eskirganligi (ayniqsa, Some mahallasida yo'llarning asfaltlanish darajasi, gaz va kanalizatsiya ta'minoti juda past).",
+    "Norasmiy sektor faoliyatining kengligi va soliq yo'qotishlari – iqtisodiyotni legallashtirish zarurati.",
+    "Aholining o'rtacha oylik maoshining pastligi (Aqmang'itda 546) – yashash darajasini oshirish lozim.",
+    "Ayollar va yoshlar ishsizligi darajasining yuqoriligi (ma'lumotlardagi xatoliklarga qaramay, umumiy tendensiya)."
+  ],
+  "strong_sides": [
+    "Mehnatga layoqatli aholi resurslarining mavjudligi – yangi ish o'rinlari yaratish uchun salohiyat.",
+    "Qishloq xo'jaligi uchun sug'oriladigan yerlarning mavjudligi (Aqmang'itda 33, Some'da 12) – agrar sektorni rivojlantirish imkoniyati.",
+    "Sanoat zonasi uchun yer maydonlaridan foydalanish imkoniyati (Aqmang'itda 1234) – sanoatni rivojlantirishga sharoit.",
+    "Investitsiyalarni jalb qilish salohiyati (Aqmang'itda 123) – tashqi mablag'larni jalb etish uchun asos.",
+    "Aqmang'it mahallasida gaz ta'minotining nisbatan yaxshi holati (234 uy xo'jaligi) – ijtimoiy-maishiy qulaylik.",
+    "Aholining tadbirkorlikka moyilligi (norasmiy sektor orqali) – kichik biznes va o'zini o'zi band qilish uchun tabiiy baza."
+  ]
+}
+```

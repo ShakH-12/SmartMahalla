@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GIS System Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 100vh;
+            z-index: 0;
+        }
+
+        .controls {
+            position: absolute;
+            display: flex;
+            z-index: 99;
+            top: 1em;
+            left: 5em;
+            gap: .25em;
+        }
+        .controls .btn {
+            background: white;
+            padding: .5em;
+            box-shadow: 0 0 .5em black;
+            border-radius: .5em;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+<div class="controls">
+    <div class="btn" onclick="backCoordinate()">
+        <i class="fas fa-rotate-left"></i>
+    </div>
+    <div class="btn" onclick="doneSelect()">
+        <i class="fas fa-check"></i>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    async function apiFetch(path) {
+    const r = await fetch(API + path, {
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` }
+    })
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    return r.json()
+}
+
+async function apiPost(path, body) {
+    const r = await fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` },
+        body: JSON.stringify(body)
+    })
+    return r.json()
+}
+
+async function apiPut(path, body) {
+    const r = await fetch(API + path, {
+        method: 'PUT',
+        headers: { 'Content-Type':'application/json', 'Authorization': `Bearer ${access}` },
+        body: JSON.stringify(body)
+    })
+    return r.json()
+}
+</script>
+<script>
+    const map = L.map('map').setView([42.595880,59.537927], 15  );
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    var API = "http://127.0.0.1:8000"
+    var access = localStorage.getItem("access") || null
+    var plots = {type: "FeatureCollection", features: []}
+    var plot = {type: "Feature", properties: {id: 1, name: "TEST", status: "empty"}, geometry: {type: "Polygon", coordinates: [[]]}}
+    var query = sessionStorage.getItem("query") || "mahalla"
+    var query_id = sessionStorage.getItem("query_id") || 3
+
+    alert(query_id)
+    alert(query)
+
+    apiFetch(`/api/${query}/${query_id}/`).then(data => {
+        plot.properties.name = data.name
+        plot.properties.id = data.id
+    })
+
+    function onHover(feature, layer) {
+        layer.on({ click: function () { console.log(feature.properties) }});
+    }
+
+    map.on("click", e => {
+        var lat = e.latlng.lat
+        var lng = e.latlng.lng
+        plot.geometry.coordinates[0].push([lng, lat])
+        updatePlot()
+    })
+
+    const geojson = L.geoJSON(plots, {
+        style: function (feature) {
+            switch (feature.properties.status) {
+                case "empty": return { color: "grey" };
+                case "project": return { color: "blue" };
+                case "business": return { color: "orange" };
+                case "republic": return { color: "red" };
+            }
+        },
+        onEachFeature: onHover
+    }).addTo(map);
+
+    function updatePlot() {
+        plots.features[0] = plot
+        geojson.clearLayers()
+        geojson.addData(plots)
+    }
+
+    function backCoordinate() {
+        plot.geometry.coordinates[0].pop()
+        updatePlot()
+    }
+
+    function doneSelect() {
+        if (plot.geometry.coordinates[0].length < 2) { alert("Error") }
+        else {
+            apiPut(`/api/${query}/${query_id}/`, {name: plot.properties.name, plot: plot}).then(data => console.log(data))
+            history.back()
+        }
+    }
+
+</script>
+
+</body>
+</html>

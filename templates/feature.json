@@ -1,0 +1,13 @@
+{
+  "type": "Feature",
+  "properties": {
+      "id": 1,
+      "name": "ITDataZone",
+      "district": "Махалля 1",
+      "status": "Активный"
+  },
+  "geometry": {
+      "type": "Polygon",
+      "coordinates": [[[59.537691, 42.595600], [59.538326, 42.596015], [59.536872, 42.596184]]]
+  }
+}

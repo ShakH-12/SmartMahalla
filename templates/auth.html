@@ -1,0 +1,122 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartMahalla - Auth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --navy:      #0d1b35;
+            --navy-mid:  #152540;
+            --navy-light:#1e3560;
+            --gold:      #c9a84c;
+            --gold-light:#e2c36e;
+            --gold-dim:  #8a6f2e;
+            --sky:       #2d7dd2;
+            --sky-light: #4fa0f0;
+            --white:     #f5f7fa;
+            --off-white: #e8ecf2;
+            --muted:     #8b9ab5;
+            --danger:    #e05252;
+            --success:   #2eb87e;
+            --warn:      #e0993a;
+            --card-bg:   #1a2d50;
+            --border:    rgba(201,168,76,0.2);
+            --sidebar-w: 240px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Source Sans 3', sans-serif; }
+        body {
+            background: var(--navy);
+            color: var(--white);
+            display: flex;
+            align-content: center;
+            justify-content: center;
+        }
+        form {
+            background: var(--navy-light);
+            border: 2px solid var(--gold);
+            border-radius: 1em;
+            padding: 1em;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: .5em;
+        }
+        form .input-box {
+            border: 2px solid var(--gold);
+            padding: .25em .5em;
+            display: flex;
+            align-items: center;
+            gap: .25em;
+            border-radius: .5em;
+        }
+         form .input-box input {
+             background: none;
+             border: none;
+             font-size: 1.5em;
+             color: var(--off-white);
+             outline: none;
+         }
+         form button {
+             background: var(--gold);
+             padding: .25em;
+             color: var(--white);
+             border: none;
+             font-size: 1.5em;
+             border-radius: .5em;
+         }
+    </style>
+</head>
+<body>
+
+    <form>
+
+        <h1>Authentication</h1>
+        <div class="input-box">
+            <i class="fas fa-user"></i>
+            <input type="text" placeholder="username" id="username">
+        </div>
+        <div class="input-box">
+            <i class="fas fa-lock"></i>
+            <input type="password" placeholder="password" id="password">
+        </div>
+        <div id="err" style="display: none;"></div>
+        <button type="button" id="sbmtBtn">Auth</button>
+    </form>
+
+    <script>
+
+        const API = localStorage.getItem('api_url') || 'http://127.0.0.1:8000'
+        const username = document.getElementById("username")
+        const password = document.getElementById("password")
+        const sbmtBtn = document.getElementById("sbmtBtn")
+
+        const errBox = document.getElementById("err")
+
+        sbmtBtn.addEventListener("click", () => {
+            fetch(API + "/api/token/", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({username: username.value, password: password.value})
+            })
+                .then(res => res.json())
+                .then(data => {
+                    console.log(data)
+                    if (data.detail) {
+                        errBox.style.display = "block"
+                        errBox.textContent = data.detail
+                    } else {
+                        localStorage.setItem("access", data.access)
+                        localStorage.setItem("refresh", data.refresh)
+                        location.replace("/")
+                    }
+                })
+        })
+
+    </script>
+</body>
+</html>

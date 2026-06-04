@@ -1,0 +1,67 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartMahalla - Powered by ITDataZone(Shaxrux)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Goldman:wght@400;700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Stack+Sans+Notch:wght@200..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="brand-logo">
+            <div class="logo" style="font-size: 1em;">SM</div>
+            <h2>SmartMahalla</h2>
+        </div>
+    </header>
+    <main>
+
+        <aside>
+            <div class="links">
+                <div class="link">
+                    <i class="fas fa-home"></i>
+                    <div class="title">Home</div>
+                </div>
+                <div class="link">
+                    <i class="fas fa-city"></i>
+                    <div class="title">Rayon</div>
+                </div>
+                <div class="link">
+                    <i class="fas fa-mountain-city"></i>
+                    <div class="title">Mahalle</div>
+                </div>
+            </div>
+        </aside>
+        <content>
+
+            <iframe src="pages/home.html" class="pages home" onclick="changePage('home')"></iframe>
+
+        </content>
+
+    </main>
+
+<script src="js/conf.js"></script>
+<script src="js/mahalla.js"></script>
+<script>
+    var pages = document.querySelectorAll(".pages")
+    var currentPage = "home"
+
+    var changePage = pageName => {
+        currentPage = pageName
+        loadPages()
+    }
+
+    var loadPages = () => {
+        for (let i of pages) {
+            var page = i.className.split(" ")[1]
+            if (page === currentPage) { i.style.display = "block" } else { i.style.display = "none" }
+        }
+    }
+
+    // setInterval(() => location.reload(), 500)
+    if (access === null) { location.assign("auth.html") }
+</script>
+</body>
+</html>
